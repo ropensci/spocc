@@ -1,0 +1,42 @@
+http_interactions:
+- request:
+    method: GET
+    uri: https://api.gbif.org/v1/occurrence/search?limit=1&offset=0&checklistKey=7ddf754f-d193-4cc9-b351-99906754a03b&scientificName=Crocuta+crocuta&networkKey=68e8e67a-43e6-44a3-8817-dc0e6b70f973
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      string: '{"offset":0,"limit":1,"endOfRecords":false,"count":503,"results":[{"key":6446439308,"datasetKey":"b15d4952-7d20-46f1-8a3e-556a512b04c5","taxonKey":5218781,"speciesKey":5218781,"scientificName":"Crocuta crocuta (Erxleben, 1777)","species":"Crocuta crocuta","genericName":"Crocuta","specificEpithet":"crocuta","taxonRank":"SPECIES","eventDate":"2026-03-25","issues":["CONTINENT_DERIVED_FROM_COORDINATES","INSTITUTION_MATCH_FUZZY","INSTITUTION_COLLECTION_MISMATCH"],"license":"http://creativecommons.org/publicdomain/zero/1.0/legalcode","gbifID":"6446439308"}],"facets":[]}'
+  recorded_at: 2026-12-26 14:10:49
+- request:
+    method: GET
+    uri: https://api.gbif.org/v1/occurrence/search?limit=1&offset=0&checklistKey=7ddf754f-d193-4cc9-b351-99906754a03b&networkKey=68e8e67a-43e6-44a3-8817-dc0e6b70f973&gbifId=6446439308
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      string: '{"offset":0,"limit":1,"endOfRecords":true,"count":1,"results":[{"key":6446439308,"datasetKey":"b15d4952-7d20-46f1-8a3e-556a512b04c5","taxonKey":5218781,"speciesKey":5218781,"scientificName":"Crocuta crocuta (Erxleben, 1777)","species":"Crocuta crocuta","genericName":"Crocuta","specificEpithet":"crocuta","taxonRank":"SPECIES","eventDate":"2026-03-25","issues":["CONTINENT_DERIVED_FROM_COORDINATES","INSTITUTION_MATCH_FUZZY","INSTITUTION_COLLECTION_MISMATCH"],"license":"http://creativecommons.org/publicdomain/zero/1.0/legalcode","gbifID":"6446439308"}],"facets":[]}'
+  recorded_at: 2026-12-26 14:10:49
+- request:
+    method: GET
+    uri: https://api.gbif.org/v1/occurrence/6446439308/verbatim
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      string: '{"key":6446439308,"datasetKey":"b15d4952-7d20-46f1-8a3e-556a512b04c5","http://rs.tdwg.org/dwc/terms/scientificName":"Crocuta crocuta"}'
+  recorded_at: 2026-12-26 14:10:49
+- request:
+    method: GET
+    uri: https://api.gbif.org/v1/dataset/b15d4952-7d20-46f1-8a3e-556a512b04c5
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      string: '{"key":"b15d4952-7d20-46f1-8a3e-556a512b04c5","title":"MSB Mammal Collection (Arctos)","license":"http://creativecommons.org/publicdomain/zero/1.0/legalcode"}'
+  recorded_at: 2026-12-26 14:10:50
+recorded_with: VCR-vcr/2.1.0

@@ -1,5 +1,5 @@
 ^docs$
-^.*yml
+^(?!tests/fixtures/as_idigbio(_prep|_gbif)?\.yml$).*yml
 kr_local.R
 Makefile
 man-roxygen

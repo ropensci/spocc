@@ -294,16 +294,27 @@ foo_idigbio <- function(sources, query, limit, start, geometry, has_coords,
     if (!'offset' %in% names(opts)) opts$offset <- start
     if (is.null(opts$fields)) opts$fields <- "all"
 
-    opts$config <- callopts
+    # ridigbio 0.5.0 switched from httr to rgbif.
+    if (length(callopts)) {
+      if (utils::packageVersion("ridigbio") >= "0.5.0") {
+        opts$curlopts <- callopts
+      } else {
+        opts$config <- callopts
+      }
+    }
 
     out <- tryCatch(suppressWarnings(
-      do.call(ridigbio::idig_search_records, opts)), error = function(e) e)
-    if (inherits(out, "simpleError")) {
-      throw_error("idigbio", 
+      do.call(idig_search_records, opts)), error = function(e) e)
+    if (inherits(out, "error")) {
+      msg <- conditionMessage(out)
+      throw_error("idigbio",
         sprintf("No records returned in iDigBio for %s", query))
-      throw_error("idigbio", out$message)
-      emptylist(opts, out$message)
-    } else{
+      throw_error("idigbio", msg)
+      emptylist(opts, msg)
+    } else if (!NROW(out)) {
+      list(time = time, found = attr(out, "itemCount"), data = tibble(),
+           opts = opts)
+    } else {
       out$prov <- rep("idigbio", nrow(out))
       out <- rename(out, c('scientificname' = 'name'))
       out <- add_latlong(out, nms = c('geopoint.lon', 'geopoint.lat'))

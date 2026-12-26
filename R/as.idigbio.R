@@ -69,6 +69,6 @@ make_idigbio_df <- function(x, ...) {
 }
 
 make_idigbio <- function(y, ...){
-  structure(ridigbio::idig_view_records(uuid = y, ...),
+  structure(idig_view_records(uuid = y, ...),
             class = c("idigbiokey", "occkey"))
 }

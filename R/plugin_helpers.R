@@ -43,11 +43,25 @@ stand_dates <- function(dat, from){
       ebird = as_date(ymd_hm(dat[[var]], truncated = 3, quiet = TRUE)),
       vertnet = as_date(ymd(dat[[var]], truncated = 3, quiet = TRUE)),
       idigbio = as_date(ymd_hms(dat[[var]], truncated = 3, quiet = TRUE)),
-      obis = as_date(ymd_hms(dat[[var]], truncated = 3, quiet = TRUE)),
+      obis = date_obis(dat[[var]]),
       ala = as_date(date_ala(dat[[var]]))
     )
     dat
   }
+}
+
+date_obis <- function(x) {
+  # A month or a range does not identify a day. A repeated date does.
+  day <- "([0-9]{8}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|[0-9]{4}/[0-9]{1,2}/[0-9]{1,2})"
+  x <- sub(paste0("^", day, "/\\1$"), "\\1", x)
+  clock <- "[T ][0-9]{2}(:?[0-9]{2}(:?[0-9]{2}([.,][0-9]+)?)?)?"
+  zone <- "(Z|[+-][0-9]{2}(:?[0-9]{2})?)?"
+  full <- grepl(paste0("^", day, "(", clock, zone, ")?$"), x)
+  x[!full] <- NA_character_
+
+  # Explicit orders avoid guessing formats from a sample of the page.
+  orders <- c("YmdHMOSz", "YmdHMz", "YmdHz", "YmdHMOS", "YmdHM", "YmdH", "Ymd")
+  as_date(lubridate::parse_date_time2(x, orders = orders))
 }
 
 date_ala <- function(x) {

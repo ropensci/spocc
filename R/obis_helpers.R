@@ -63,3 +63,40 @@ obis_occ_id <- function(id, ...) {
   out$raise_for_status()
   jsonlite::fromJSON(out$parse("UTF-8"))
 }
+
+# OBIS accepts at most 10,000 records per request. Continue from the last
+# occurrence ID, including it temporarily when the caller selected other fields.
+obis_pages <- function(opts) {
+  limit <- opts$size
+  page_size <- 10000L
+  if (length(limit) != 1L || !is.finite(limit) || limit <= page_size) {
+    return(do.call(obis_search, opts))
+  }
+
+  fields <- unlist(strsplit(opts$fields %||% character(), ",", fixed = TRUE))
+  add_id <- length(fields) > 0 && !"id" %in% fields
+  if (add_id) opts$fields <- c(fields, "id")
+
+  pages <- list()
+  total <- NULL
+  retrieved <- 0L
+  repeat {
+    opts$size <- min(page_size, limit - retrieved)
+    page <- do.call(obis_search, opts)
+    if (is.null(page$results) || !is.null(page$error)) return(page)
+    total <- total %||% page$total %||% page$count
+    n <- NROW(page$results)
+    if (!n) break
+    last_id <- page$results$id[n]
+    if (!length(last_id) || is.na(last_id) || identical(last_id, opts$after)) {
+      stop("OBIS did not return a new occurrence ID", call. = FALSE)
+    }
+    pages[[length(pages) + 1L]] <- page$results
+    retrieved <- retrieved + n
+    if (n < opts$size || retrieved >= min(limit, total %||% Inf)) break
+    opts$after <- last_id
+  }
+  results <- rbindl(pages)
+  if (add_id) results$id <- NULL
+  list(total = total, results = results)
+}

@@ -341,30 +341,32 @@ foo_obis <- function(sources, query, limit, start, geometry, has_coords,
       opts$enddate <- date[2]
     }
 
-    if (!"limit" %in% names(opts)) opts$size <- limit
-    if (!'offset' %in% names(opts)) opts$offset <- start
-
+    opts$size <- opts$size %||% opts$limit %||% limit
+    opts$limit <- NULL
     opts <- c(opts, callopts)
 
-    tmp <- tryCatch(do.call(obis_search, opts), error = function(e) e)
-    if (inherits(tmp, "simpleError") || "error" %in% names(tmp)) {
-      throw_error("obis", 
-        sprintf("No records returned in OBIS for %s", query))
-      throw_error("obis", tmp$error)
-      emptylist(opts, tmp$error)
+    tmp <- tryCatch(obis_pages(opts), error = function(e) e)
+    if (inherits(tmp, "error") || "error" %in% names(tmp)) {
+      msg <- if (inherits(tmp, "error")) conditionMessage(tmp) else tmp$error
+      throw_error("obis", msg)
+      emptylist(opts, msg)
     } else {
       if (!"results" %in% names(tmp)) {
         warning(sprintf("No records returned in OBIS for %s", query))
         emptylist(opts)
       } else {
+        found <- tmp$total %||% tmp$count
         out <- tmp$results
+        if (!NROW(out)) {
+          return(list(time = time, found = found, data = tibble(), opts = opts))
+        }
         out$prov <- rep("obis", NROW(out))
         out <- rename(out, c('scientificName' = 'name'))
         out <- add_latlong(out, nms = c('decimalLongitude', 'decimalLatitude'))
         out <- stand_latlon(out)
         out <- add_latlong_if_missing(out)
         out <- stand_dates(out, "obis")
-        list(time = time, found = tmp$count, data = out, opts = opts)
+        list(time = time, found = found, data = out, opts = opts)
       }
     }
   } else {

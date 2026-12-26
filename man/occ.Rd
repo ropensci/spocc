@@ -349,7 +349,8 @@ second request for you automatically.
 \item idigbio - Responds to \code{start}. Default: 0
 \item obis - Does not respond to \code{start}. They only allow a starting occurrence
 UUID up to which to skip. So order of results matters a great deal of course.
-To paginate with OBIS, do e.g.
+Requests for more than 10,000 records are split into pages automatically.
+To start after a particular occurrence, use e.g.
 \code{obisopts = list(after = "017b7818-5b2c-4c88-9d76-f4471afe5584")}; \code{after} can
 be combined with the \code{limit} value you pass in to the main \code{occ()} function
 call. See \link{obis_search} for what parameters can be used.
